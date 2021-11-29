@@ -16,3 +16,117 @@ atom 是 Recoil 的核心概念，在项目中，主要将它用来初始化一�
 /recoil/count.recoil.ts
 ```
 ![](https://github.com/zone-play/next-recoil-sb-antd/blob/wiki/recoil.png)
+
+> /recoil/count.recoil.ts
+
+```javascript
+import {
+    atom,
+    DefaultValue,
+    selectorFamily,
+} from 'recoil';
+
+const count = atom({
+    key: 'count',
+    default: 0
+});
+
+const changeCount = selectorFamily({
+    key: 'changeCount',
+    get: () => ({ get }) => { return get(count) },
+    set: (params) => ({ set }, newValue: any) => {
+        switch (params) {
+            case '+':
+                set(
+                    count,
+                    newValue instanceof DefaultValue ? newValue : (newValue + 1)
+                );
+                break;
+            case '-':
+                if (newValue >= 1) {
+                    set(
+                        count,
+                        newValue instanceof DefaultValue ? newValue : (newValue - 1)
+                    )
+                };
+                break;
+        }
+    }
+});
+
+export { count, changeCount };
+
+```
+
+
+> /pages/index.tsx
+
+```javascript
+import Plus from '../components/plus.component';
+import Minus from '../components/minus.component';
+import CountReset from '../components/countReset.component';
+import { useRecoilValue } from 'recoil';
+import { count } from '../recoil/count.recoil';
+
+const value = useRecoilValue(count)
+
+<h1>{value}</h1>
+<Minus />
+<Plus />
+<CountReset/>
+```
+
+> /components/plus.component.tsx
+
+```javascript
+import { useRecoilState } from 'recoil';
+import { changeCount } from '../recoil/count.recoil';
+
+export default function () {
+
+    const [plusCount, setPlusCount] = useRecoilState(changeCount('+'));
+    const plusFunc = () => setPlusCount(plusCount);
+
+    return (
+        <button onClick={plusFunc}>+</button>
+    )
+
+}
+
+```
+
+> /component/minus.component.tsx
+
+```javascript
+import { useRecoilState } from 'recoil';
+import { changeCount } from '../recoil/count.recoil';
+
+export default function () {
+
+    const [minusCount, setMinusCount] = useRecoilState(changeCount('-'));
+    const minusFunc = () => setMinusCount(minusCount);
+
+    return (
+        <button onClick={minusFunc}>-</button>
+    )
+
+}
+
+```
+
+> /components/resetCount.tsx
+
+```javascript
+import { useResetRecoilState } from 'recoil';
+import { count } from '../recoil/count.recoil';
+
+export default function () {
+
+    const reset = useResetRecoilState(count)
+
+    return (
+        <button onClick={reset}>reset</button>
+    )
+}
+
+```
