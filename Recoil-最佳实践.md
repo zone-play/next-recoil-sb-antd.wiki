@@ -68,67 +68,56 @@ export { count, changeCount };
 import Plus from '../components/plus.component';
 import Minus from '../components/minus.component';
 import CountReset from '../components/countReset.component';
-import { useRecoilValue } from 'recoil';
-import { count } from '../recoil/count.recoil';
+import { useRecoilState, useRecoilValue, useResetRecoilState } from 'recoil';
+import { changeCount, count } from '../recoil/count.recoil';
 
-const value = useRecoilValue(count)
+const value = useRecoilValue(count);
+
+const [plusCount, setPlusCount] = useRecoilState(changeCount('+'));
+const plusFunc = () => setPlusCount(plusCount);
+
+const [minusCount, setMinusCount] = useRecoilState(changeCount('-'));
+const minusFunc = () => setMinusCount(minusCount);
+
+const resetFunc = useResetRecoilState(changeCount(''));
 
 <h1>{value}</h1>
-<Minus />
-<Plus />
-<CountReset/>
+<Plus plusFunc={plusFunc} />
+<Minus minusFunc={minusFunc} />
+<CountReset resetFunc={resetFunc} />
 ```
 
 > /components/plus.component.tsx
 
 ```javascript
-import { useRecoilState } from 'recoil';
-import { changeCount } from '../recoil/count.recoil';
-
-export default function () {
-
-    const [plusCount, setPlusCount] = useRecoilState(changeCount('+'));
-    const plusFunc = () => setPlusCount(plusCount);
+export default function (props:any) {
 
     return (
-        <button onClick={plusFunc}>+</button>
+        <button onClick={props.plusFunc}>+</button>
     )
 
 }
-
 ```
 
 > /component/minus.component.tsx
 
 ```javascript
-import { useRecoilState } from 'recoil';
-import { changeCount } from '../recoil/count.recoil';
-
-export default function () {
-
-    const [minusCount, setMinusCount] = useRecoilState(changeCount('-'));
-    const minusFunc = () => setMinusCount(minusCount);
+export default function (props:any) {
 
     return (
-        <button onClick={minusFunc}>-</button>
+        <button onClick={props.minusFunc}>-</button>
     )
 
 }
-
 ```
 
 > /components/resetCount.tsx
 
 ```javascript
-import { useResetRecoilState } from 'recoil';
-import { changeCount } from '../recoil/count.recoil';
-
-export default function () {
-
-    const reset = useResetRecoilState(changeCount(''))
+export default function (props:any) {
 
     return (
-        <button onClick={reset}>reset</button>
+        <button onClick={props.resetFunc}>reset</button>
     )
 }
 ```
