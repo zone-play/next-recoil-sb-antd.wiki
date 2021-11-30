@@ -9,9 +9,9 @@ atom 是 Recoil 的核心概念，在项目中，主要将它用来初始化一�
 ```base
 /pages/index.tsx
 
-/components/plus.components.tsx
-/components/minus.components.tsx
-/components/reset.components.tsx
+/components/plus.component.tsx
+/components/minus.component.tsx
+/components/reset.component.tsx
 
 /recoil/count.recoil.ts
 ```
